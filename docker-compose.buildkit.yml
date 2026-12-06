@@ -17,7 +17,7 @@ services:
           - type=local,dest=/tmp/.buildx-cache-new,mode=max
       args:
         BUILDKIT_INLINE_CACHE: 1
-    image: n8n-mcp:latest
+    image: n8n-mcp:2.7.20
     container_name: n8n-mcp
     ports:
       - "3000:3000"

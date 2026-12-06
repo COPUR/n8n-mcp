@@ -3,7 +3,7 @@ version: '3.8'
 services:
   # Latest n8n container for node extraction
   n8n-latest:
-    image: n8nio/n8n:latest
+    image: docker.io/n8nio/n8n:2.37.7@sha256:4fed2bb0f79c98a6c677b106cf91923c8b5898f0ce81d56061159f31db5b6da8
     container_name: n8n-latest-extractor
     environment:
       - N8N_BASIC_AUTH_ACTIVE=false
@@ -24,7 +24,7 @@ services:
 
   # Extractor service that will read from the mounted volumes
   node-extractor:
-    image: node:18-alpine
+    image: docker.io/library/node:22.23.5-alpine3.25@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694
     container_name: n8n-node-extractor
     working_dir: /app
     depends_on:
