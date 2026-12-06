@@ -4,7 +4,7 @@ version: '3.8'
 
 services:
   n8n-mcp:
-    image: ghcr.io/czlonkowski/n8n-mcp:latest
+    image: ghcr.io/czlonkowski/n8n-mcp:2.7.20
     container_name: n8n-mcp
     restart: unless-stopped
     
