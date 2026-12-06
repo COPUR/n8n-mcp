@@ -1,0 +1,7 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "False positive: compiled n8n AirtableOAuth2Api TypeScript class export in extracted-nodes.json test fixture (PLT-121)"
+paths = ['''^tests/test-results/extracted-nodes\.json$''']
+regexes = ['''exports\.AirtableOAuth2Api = AirtableOAuth2Api''']

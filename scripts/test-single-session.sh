@@ -29,9 +29,10 @@ curl -s http://localhost:3000/health | jq .
 # Test authentication failure
 echo
 echo "Testing authentication failure..."
+INVALID_TEST_TOKEN="invalid-auth-fixture"
 curl -s -X POST http://localhost:3000/mcp \
   -H "Content-Type: application/json" \
-  -H "Authorization: Bearer wrong-token" \
+  -H "Authorization: Bearer $INVALID_TEST_TOKEN" \
   -d '{"jsonrpc":"2.0","method":"tools/list","id":1}' | jq .
 
 # Test successful request

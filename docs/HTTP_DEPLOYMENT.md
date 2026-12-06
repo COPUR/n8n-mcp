@@ -658,7 +658,7 @@ docker scan ghcr.io/czlonkowski/n8n-mcp:latest
 docker exec n8n-mcp env | grep AUTH
 
 # Test with curl
-curl -v -H "Authorization: Bearer YOUR_TOKEN" \
+curl -v -H "Authorization: Bearer $AUTH_TOKEN" \
      https://your-server.com/health
 
 # Common causes:
