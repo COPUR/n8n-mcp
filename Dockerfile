@@ -2,8 +2,12 @@
 # Ultra-optimized Dockerfile - minimal runtime dependencies (no n8n packages)
 
 # Stage 1: Builder (TypeScript compilation only)
-FROM node:20-alpine AS builder
+FROM docker.io/library/node:22.23.5-alpine3.25@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS builder
 WORKDIR /app
+
+# Native build toolchain required for isolated-vm pulled transitively by n8n-workflow
+RUN apk add --no-cache python3 make g++ && \
+    rm -rf /var/cache/apk/*
 
 # Copy tsconfig for TypeScript compilation
 COPY tsconfig.json ./
@@ -11,9 +15,9 @@ COPY tsconfig.json ./
 # Create minimal package.json and install ONLY build dependencies
 RUN --mount=type=cache,target=/root/.npm \
     echo '{}' > package.json && \
-    npm install --no-save typescript@^5.8.3 @types/node@^22.15.30 @types/express@^5.0.3 \
-        @modelcontextprotocol/sdk@^1.12.1 dotenv@^16.5.0 express@^5.1.0 axios@^1.10.0 \
-        n8n-workflow@^1.96.0 uuid@^11.0.5 @types/uuid@^10.0.0
+    npm install --no-save typescript@5.8.3 @types/node@22.15.30 @types/express@5.0.3 \
+        @modelcontextprotocol/sdk@1.13.2 dotenv@16.5.0 express@5.1.0 axios@1.10.0 \
+        n8n-workflow@1.99.1 uuid@10.0.0 @types/uuid@9.0.8 zod@3.25.67
 
 # Copy source and build
 COPY src ./src
@@ -22,7 +26,7 @@ COPY src ./src
 RUN npx tsc
 
 # Stage 2: Runtime (minimal dependencies)
-FROM node:20-alpine AS runtime
+FROM docker.io/library/node:22.23.5-alpine3.25@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af2e46e05e694 AS runtime
 WORKDIR /app
 
 # Install only essential runtime tools
