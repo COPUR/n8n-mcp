@@ -50,7 +50,7 @@ export function loadAuthToken(): string | null {
 /**
  * Validate required environment variables
  */
-function validateEnvironment() {
+export function validateEnvironment() {
   // Load auth token from env var or file
   authToken = loadAuthToken();
   

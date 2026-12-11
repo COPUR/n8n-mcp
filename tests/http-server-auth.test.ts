@@ -1,6 +1,7 @@
 import { readFileSync, writeFileSync, mkdirSync, rmSync } from 'fs';
 import { join } from 'path';
 import { tmpdir } from 'os';
+import { types } from 'util';
 
 // Mock dependencies
 jest.mock('../src/utils/logger', () => ({
@@ -173,7 +174,8 @@ describe('HTTP Server Authentication', () => {
       expect(logger.error).toHaveBeenCalled();
       const errorCall = logger.error.mock.calls[0];
       expect(errorCall[0]).toContain('Failed to read AUTH_TOKEN_FILE');
-      expect(errorCall[1]).toBeInstanceOf(Error);
+      expect(types.isNativeError(errorCall[1])).toBe(true);
+      expect(errorCall[1]).toMatchObject({ code: 'ENOENT' });
     });
 
     it('should return null when neither AUTH_TOKEN nor AUTH_TOKEN_FILE is set', () => {
@@ -198,9 +200,10 @@ describe('HTTP Server Authentication', () => {
       });
 
       jest.resetModules();
-      
+      const { validateEnvironment } = require('../src/http-server');
+
       expect(() => {
-        require('../src/http-server');
+        validateEnvironment();
       }).toThrow('Process exited');
 
       expect(mockExit).toHaveBeenCalledWith(1);
@@ -216,9 +219,10 @@ describe('HTTP Server Authentication', () => {
 
       jest.resetModules();
       const { logger } = require('../src/utils/logger');
-      
+      const { validateEnvironment } = require('../src/http-server');
+
       try {
-        require('../src/http-server');
+        validateEnvironment();
       } catch (error) {
         // Module loads but may fail on server start
       }

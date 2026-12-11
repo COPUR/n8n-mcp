@@ -54,7 +54,7 @@ export class N8NMCPEngine {
    */
   async processRequest(req: Request, res: Response): Promise<void> {
     try {
-      await this.server.handleRequest(req, res);
+      await this.server.handleRequest(req, res, { skipAuth: true });
     } catch (error) {
       logger.error('Engine processRequest error:', error);
       throw error;
