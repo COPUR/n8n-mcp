@@ -98,9 +98,80 @@ export class SingleSessionHTTPServer {
   }
   
   /**
+   * Authenticate an incoming MCP request using Bearer token auth.
+   */
+  private authenticateRequest(req: express.Request, res: express.Response): boolean {
+    const authHeader = req.headers?.authorization;
+    const userAgent = typeof req.get === 'function' ? req.get('user-agent') : req.headers?.['user-agent'];
+
+    if (!authHeader) {
+      logger.warn('Authentication failed: Missing Authorization header', {
+        ip: req.ip,
+        userAgent,
+        reason: 'no_auth_header'
+      });
+      res.status(401).json({
+        jsonrpc: '2.0',
+        error: {
+          code: -32001,
+          message: 'Unauthorized'
+        },
+        id: null
+      });
+      return false;
+    }
+
+    if (!authHeader.startsWith('Bearer ')) {
+      logger.warn('Authentication failed: Invalid Authorization header format (expected Bearer token)', {
+        ip: req.ip,
+        userAgent,
+        reason: 'invalid_auth_format',
+        headerPrefix: authHeader.substring(0, 10) + '...'
+      });
+      res.status(401).json({
+        jsonrpc: '2.0',
+        error: {
+          code: -32001,
+          message: 'Unauthorized'
+        },
+        id: null
+      });
+      return false;
+    }
+
+    const token = authHeader.slice(7).trim();
+    if (token !== this.authToken) {
+      logger.warn('Authentication failed: Invalid token', {
+        ip: req.ip,
+        userAgent,
+        reason: 'invalid_token'
+      });
+      res.status(401).json({
+        jsonrpc: '2.0',
+        error: {
+          code: -32001,
+          message: 'Unauthorized'
+        },
+        id: null
+      });
+      return false;
+    }
+
+    return true;
+  }
+
+  /**
    * Handle incoming MCP request
    */
-  async handleRequest(req: express.Request, res: express.Response): Promise<void> {
+  async handleRequest(
+    req: express.Request,
+    res: express.Response,
+    options?: { skipAuth?: boolean }
+  ): Promise<void> {
+    if (!options?.skipAuth && !this.authenticateRequest(req, res)) {
+      return;
+    }
+
     const startTime = Date.now();
     
     // Wrap all operations to prevent console interference
@@ -329,68 +400,6 @@ export class SingleSessionHTTPServer {
 
     // Main MCP endpoint with authentication
     app.post('/mcp', async (req: express.Request, res: express.Response): Promise<void> => {
-      // Enhanced authentication check with specific logging
-      const authHeader = req.headers.authorization;
-      
-      // Check if Authorization header is missing
-      if (!authHeader) {
-        logger.warn('Authentication failed: Missing Authorization header', { 
-          ip: req.ip,
-          userAgent: req.get('user-agent'),
-          reason: 'no_auth_header'
-        });
-        res.status(401).json({ 
-          jsonrpc: '2.0',
-          error: {
-            code: -32001,
-            message: 'Unauthorized'
-          },
-          id: null
-        });
-        return;
-      }
-      
-      // Check if Authorization header has Bearer prefix
-      if (!authHeader.startsWith('Bearer ')) {
-        logger.warn('Authentication failed: Invalid Authorization header format (expected Bearer token)', { 
-          ip: req.ip,
-          userAgent: req.get('user-agent'),
-          reason: 'invalid_auth_format',
-          headerPrefix: authHeader.substring(0, 10) + '...'  // Log first 10 chars for debugging
-        });
-        res.status(401).json({ 
-          jsonrpc: '2.0',
-          error: {
-            code: -32001,
-            message: 'Unauthorized'
-          },
-          id: null
-        });
-        return;
-      }
-      
-      // Extract token and trim whitespace
-      const token = authHeader.slice(7).trim();
-      
-      // Check if token matches
-      if (token !== this.authToken) {
-        logger.warn('Authentication failed: Invalid token', { 
-          ip: req.ip,
-          userAgent: req.get('user-agent'),
-          reason: 'invalid_token'
-        });
-        res.status(401).json({ 
-          jsonrpc: '2.0',
-          error: {
-            code: -32001,
-            message: 'Unauthorized'
-          },
-          id: null
-        });
-        return;
-      }
-      
-      // Handle request with single session
       await this.handleRequest(req, res);
     });
     

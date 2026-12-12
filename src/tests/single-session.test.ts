@@ -20,7 +20,7 @@ const createMockRequest = (body: any = {}): express.Request => {
   } as any;
 };
 
-const createMockResponse = (): express.Response => {
+const createMockResponse = (): express.Response & { body: any; headers: Record<string, string> } => {
   const res: any = {
     statusCode: 200,
     headers: {},
@@ -65,25 +65,26 @@ describe('SingleSessionHTTPServer', () => {
   
   describe('Console Management', () => {
     it('should silence console during request handling', async () => {
-      const consoleManager = new ConsoleManager();
       const originalLog = console.log;
-      
-      // Create spy functions
       const logSpy = jest.fn();
       console.log = logSpy;
-      
-      // Test console is silenced during operation
-      await consoleManager.wrapOperation(() => {
-        console.log('This should not appear');
-        expect(logSpy).not.toHaveBeenCalled();
-      });
-      
-      // Test console is restored after operation
-      console.log('This should appear');
-      expect(logSpy).toHaveBeenCalledWith('This should appear');
-      
-      // Restore original
-      console.log = originalLog;
+
+      try {
+        const consoleManager = new ConsoleManager();
+
+        // Test console is silenced during operation
+        await consoleManager.wrapOperation(() => {
+          console.log('This should not appear');
+          expect(logSpy).not.toHaveBeenCalled();
+        });
+
+        // Test console is restored after operation
+        console.log('This should appear');
+        expect(logSpy).toHaveBeenCalledWith('This should appear');
+      } finally {
+        // Restore original
+        console.log = originalLog;
+      }
     });
     
     it('should handle errors and still restore console', async () => {
