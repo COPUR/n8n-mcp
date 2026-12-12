@@ -47,6 +47,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['protobufjs', ['7.6.6']],
     ['proxy-addr', ['2.0.8']],
     ['sha.js', ['2.4.12']],
+    ['mongodb', ['7.8.0']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
   });
