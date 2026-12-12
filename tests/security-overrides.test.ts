@@ -158,4 +158,15 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['adm-zip']).toBeUndefined();
     expect(runtimeDeps['axios']).toBe('^1.20.0');
   });
+
+  test('package-lock.json preserves npm@10.9.9 nested peer entries required by Dockerfile.railway [PLT-145][PLT-146]', () => {
+    const requiredNestedEntries = [
+      'node_modules/@n8n/n8n-nodes-langchain/node_modules/better-sqlite3',
+      'node_modules/@n8n/n8n-nodes-langchain/node_modules/gaxios',
+      'node_modules/@n8n/n8n-nodes-langchain/node_modules/pyodide',
+    ];
+    for (const pkgPath of requiredNestedEntries) {
+      expect(lock.packages[pkgPath]).toBeDefined();
+    }
+  });
 });
