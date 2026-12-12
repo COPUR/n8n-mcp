@@ -63,8 +63,53 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['mammoth', ['1.11.0']],
     ['on-headers', ['1.1.0']],
     ['yaml', ['2.8.3']],
+    ['node-forge', ['1.4.4']],
+    ['adm-zip', ['0.6.1']],
+    ['lodash', ['4.18.1']],
+    ['mysql2', ['3.23.1']],
+    ['picomatch', ['2.3.2']],
+    ['tmp', ['0.2.6']],
+    ['validator', ['13.15.22']],
+    ['@babel/core', ['7.29.6']],
+    ['@smithy/config-resolver', ['4.4.0']],
+    ['@supabase/auth-js', ['2.70.0']],
+    ['fflate', ['0.7.5']],
+    ['mailparser', ['3.9.3']],
+    ['moment', ['2.31.0']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
+  });
+
+  test('bn.js is pinned to 4.12.3 or 5.2.3 across all lockfile entries [PLT-142]', () => {
+    const versions = getResolvedVersions(lock, 'bn.js');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['4.12.3', '5.2.3']).toContain(version);
+    }
+  });
+
+  test('ajv is pinned to 6.14.0, 7.2.4, or 8.18.0 across all lockfile entries [PLT-142]', () => {
+    const versions = getResolvedVersions(lock, 'ajv');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['6.14.0', '7.2.4', '8.18.0']).toContain(version);
+    }
+  });
+
+  test('brace-expansion is pinned to 1.1.21, 2.1.7, or 5.1.4 across all lockfile entries [PLT-142]', () => {
+    const versions = getResolvedVersions(lock, 'brace-expansion');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['1.1.21', '2.1.7', '5.1.4']).toContain(version);
+    }
+  });
+
+  test('minimatch is pinned to 3.1.4, 5.1.8, 9.0.7, or 10.2.3 across all lockfile entries [PLT-142]', () => {
+    const versions = getResolvedVersions(lock, 'minimatch');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['3.1.4', '5.1.8', '9.0.7', '10.2.3']).toContain(version);
+    }
   });
 
   test('fast-xml-parser is pinned to 4.5.7 or 5.12.1 across all lockfile entries', () => {
@@ -108,6 +153,9 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['@langchain/community']).toBeUndefined();
     expect(runtimeDeps['n8n']).toBeUndefined();
     expect(runtimeDeps['showdown']).toBeUndefined();
+    expect(runtimeDeps['nodemailer']).toBeUndefined();
+    expect(runtimeDeps['mysql2']).toBeUndefined();
+    expect(runtimeDeps['adm-zip']).toBeUndefined();
     expect(runtimeDeps['axios']).toBe('^1.20.0');
   });
 });
