@@ -94,7 +94,7 @@
     "typescript": "^5.8.3"
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "^1.13.2",
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@n8n/n8n-nodes-langchain": "^1.101.2",
     "axios": "1.20.0",
     "better-sqlite3": "^11.10.0",
@@ -120,7 +120,7 @@
     "proxy-addr": "2.0.8",
     "sha.js": "2.4.12",
     "mongodb": "7.8.0",
-    "axios": "$axios",
+    "axios": "1.20.0",
     "@xmldom/xmldom": "0.8.15",
     "fast-uri": "3.1.9",
     "multer": "2.5.0",
@@ -178,6 +178,14 @@
     "underscore": "1.13.8",
     "tar-fs": "2.1.6",
     "glob@10": "10.5.0",
-    "glob@11": "11.1.0"
+    "glob@11": "11.1.0",
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "toml": "5.0.1",
+    "nodemailer": "10.6.6",
+    "langchain": "0.3.37",
+    "@langchain/core": "0.3.80",
+    "langsmith": "0.14.6",
+    "serialize-javascript": "7.1.5",
+    "playwright": "1.66.0"
   }
 }
