@@ -59,7 +59,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['postcss', ['8.5.23']],
     ['body-parser', ['2.4.0']],
     ['path-to-regexp', ['8.4.0']],
-    ['follow-redirects', ['1.16.0']],
+    ['follow-redirects', ['1.16.3']],
     ['mammoth', ['1.11.0']],
     ['on-headers', ['1.1.0']],
     ['yaml', ['2.8.3']],
@@ -68,7 +68,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['lodash', ['4.18.1']],
     ['mysql2', ['3.23.1']],
     ['picomatch', ['2.3.2']],
-    ['tmp', ['0.2.6']],
+    ['tmp', ['0.2.7']],
     ['validator', ['13.15.22']],
     ['@babel/core', ['7.29.6']],
     ['@smithy/config-resolver', ['4.4.0']],
@@ -157,5 +157,16 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['mysql2']).toBeUndefined();
     expect(runtimeDeps['adm-zip']).toBeUndefined();
     expect(runtimeDeps['axios']).toBe('^1.20.0');
+  });
+
+  test('package-lock.json preserves npm@10.9.9 nested peer entries required by Dockerfile.railway [PLT-145][PLT-146]', () => {
+    const requiredNestedEntries = [
+      'node_modules/@n8n/n8n-nodes-langchain/node_modules/better-sqlite3',
+      'node_modules/@n8n/n8n-nodes-langchain/node_modules/gaxios',
+      'node_modules/@n8n/n8n-nodes-langchain/node_modules/pyodide',
+    ];
+    for (const pkgPath of requiredNestedEntries) {
+      expect(lock.packages[pkgPath]).toBeDefined();
+    }
   });
 });
