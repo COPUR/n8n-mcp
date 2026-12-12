@@ -76,6 +76,13 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['fflate', ['0.7.5']],
     ['mailparser', ['3.9.3']],
     ['moment', ['2.31.0']],
+    ['nanoid', ['3.3.20']],
+    ['flatted', ['3.6.1']],
+    ['linkify-it', ['5.0.2']],
+    ['compression', ['1.8.2']],
+    ['lodash-es', ['4.18.1']],
+    ['underscore', ['1.13.8']],
+    ['tar-fs', ['2.1.6']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
   });
@@ -167,6 +174,27 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ];
     for (const pkgPath of requiredNestedEntries) {
       expect(lock.packages[pkgPath]).toBeDefined();
+    }
+  });
+
+  test('jws is pinned to 3.2.3 or 4.0.1 across all lockfile entries [PLT-127]', () => {
+    const versions = getResolvedVersions(lock, 'jws');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['3.2.3', '4.0.1']).toContain(version);
+    }
+  });
+
+  test('semver 5.x entries are pinned to 5.7.3 across lockfile entries [PLT-127]', () => {
+    const v5 = getResolvedVersions(lock, 'semver').filter((v) => v.startsWith('5.'));
+    expect(v5).toEqual(['5.7.3']);
+  });
+
+  test('glob 10.x/11.x entries are pinned to 10.5.0 or 11.1.0 across lockfile entries [PLT-127]', () => {
+    const versions = getResolvedVersions(lock, 'glob');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['7.2.3', '10.5.0', '11.1.0']).toContain(version);
     }
   });
 });
