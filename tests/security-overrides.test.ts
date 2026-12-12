@@ -49,15 +49,45 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['proxy-addr', ['2.0.8']],
     ['sha.js', ['2.4.12']],
     ['mongodb', ['7.8.0']],
+    ['axios', ['1.20.0']],
+    ['@xmldom/xmldom', ['0.8.15']],
+    ['fast-uri', ['3.1.9']],
+    ['multer', ['2.5.0']],
+    ['@grpc/grpc-js', ['1.13.6']],
+    ['qs', ['6.16.1']],
+    ['sanitize-html', ['2.18.0']],
+    ['postcss', ['8.5.23']],
+    ['body-parser', ['2.4.0']],
+    ['path-to-regexp', ['8.4.0']],
+    ['follow-redirects', ['1.16.0']],
+    ['mammoth', ['1.11.0']],
+    ['on-headers', ['1.1.0']],
+    ['yaml', ['2.8.3']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
   });
 
-  test('fast-xml-parser is pinned to 4.5.5 or 5.5.6 across all lockfile entries', () => {
+  test('fast-xml-parser is pinned to 4.5.7 or 5.12.1 across all lockfile entries', () => {
     const versions = getResolvedVersions(lock, 'fast-xml-parser');
     expect(versions.length).toBeGreaterThan(0);
     for (const version of versions) {
-      expect(['4.5.5', '5.5.6']).toContain(version);
+      expect(['4.5.7', '5.12.1']).toContain(version);
+    }
+  });
+
+  test('undici is pinned to 6.29.1 or 7.30.1 across all lockfile entries [PLT-141]', () => {
+    const versions = getResolvedVersions(lock, 'undici');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['6.29.1', '7.30.1']).toContain(version);
+    }
+  });
+
+  test('js-yaml is pinned to 3.15.2 or 4.3.2 across all lockfile entries [PLT-141]', () => {
+    const versions = getResolvedVersions(lock, 'js-yaml');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['3.15.2', '4.3.2']).toContain(version);
     }
   });
 
@@ -69,7 +99,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     }
   });
 
-  test('runtime image dependencies exclude expr-eval / @langchain/community / n8n (GHSA-q9v2-7m5w-4693 waiver)', () => {
+  test('runtime image dependencies exclude expr-eval / @langchain/community / n8n / showdown and bump axios [PLT-141]', () => {
     const runtimeDeps = {
       ...runtimePkg.dependencies,
       ...runtimePkg.optionalDependencies,
@@ -77,5 +107,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['expr-eval']).toBeUndefined();
     expect(runtimeDeps['@langchain/community']).toBeUndefined();
     expect(runtimeDeps['n8n']).toBeUndefined();
+    expect(runtimeDeps['showdown']).toBeUndefined();
+    expect(runtimeDeps['axios']).toBe('^1.20.0');
   });
 });
