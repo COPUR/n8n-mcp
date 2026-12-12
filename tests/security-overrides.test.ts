@@ -83,6 +83,14 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['lodash-es', ['4.18.1']],
     ['underscore', ['1.13.8']],
     ['tar-fs', ['2.1.6']],
+    ['@modelcontextprotocol/sdk', ['1.32.2']],
+    ['toml', ['5.0.1']],
+    ['nodemailer', ['10.6.6']],
+    ['langchain', ['0.3.37']],
+    ['@langchain/core', ['0.3.80']],
+    ['langsmith', ['0.14.6']],
+    ['serialize-javascript', ['7.1.5']],
+    ['playwright', ['1.66.0']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
   });
@@ -164,6 +172,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['mysql2']).toBeUndefined();
     expect(runtimeDeps['adm-zip']).toBeUndefined();
     expect(runtimeDeps['axios']).toBe('^1.20.0');
+    expect(runtimeDeps['@modelcontextprotocol/sdk']).toBe('^1.32.2');
   });
 
   test('package-lock.json preserves npm@10.9.9 nested peer entries required by Dockerfile.railway [PLT-145][PLT-146]', () => {
