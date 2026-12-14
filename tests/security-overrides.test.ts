@@ -91,6 +91,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['langsmith', ['0.14.6']],
     ['serialize-javascript', ['7.1.5']],
     ['playwright', ['1.66.0']],
+    ['uuid', ['11.1.1']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
   });
@@ -173,6 +174,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['adm-zip']).toBeUndefined();
     expect(runtimeDeps['axios']).toBe('^1.20.0');
     expect(runtimeDeps['@modelcontextprotocol/sdk']).toBe('^1.32.2');
+    expect(runtimeDeps['uuid']).toBe('11.1.1');
   });
 
   test('package-lock.json preserves npm@10.9.9 nested peer entries required by Dockerfile.railway [PLT-145][PLT-146]', () => {
@@ -205,5 +207,16 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     for (const version of versions) {
       expect(['7.2.3', '10.5.0', '11.1.0']).toContain(version);
     }
+  });
+
+  test('uuid is pinned to exact CJS-compatible 11.1.1 in package.json, overrides, package.runtime.json, and loads via CommonJS require [PLT-150]', () => {
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    expect(rootPkg.dependencies?.uuid).toBe('11.1.1');
+    expect(rootPkg.overrides?.uuid).toBe('11.1.1');
+    expect(runtimePkg.dependencies?.uuid).toBe('11.1.1');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const uuidMod = require('uuid');
+    expect(typeof uuidMod.v4).toBe('function');
+    expect(uuidMod.v4()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
   });
 });
