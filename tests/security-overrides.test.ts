@@ -92,6 +92,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['serialize-javascript', ['7.1.5']],
     ['playwright', ['1.66.0']],
     ['uuid', ['11.1.1']],
+    ['zod', ['4.6.7']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
   });
@@ -175,6 +176,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(runtimeDeps['axios']).toBe('^1.20.0');
     expect(runtimeDeps['@modelcontextprotocol/sdk']).toBe('^1.32.2');
     expect(runtimeDeps['uuid']).toBe('11.1.1');
+    expect(runtimeDeps['zod']).toBe('4.6.7');
   });
 
   test('package-lock.json preserves npm@10.9.9 nested peer entries required by Dockerfile.railway [PLT-145][PLT-146]', () => {
@@ -218,5 +220,22 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     const uuidMod = require('uuid');
     expect(typeof uuidMod.v4).toBe('function');
     expect(uuidMod.v4()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  });
+
+  test('zod is pinned to exact 4.6.7 (GHSA-mrhx-c7xc-m3w5) across package.json, overrides, package.runtime.json, and validates Zod v4 schemas via CommonJS [PLT-149]', () => {
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    expect(rootPkg.dependencies?.zod).toBe('4.6.7');
+    expect(rootPkg.overrides?.zod).toBe('4.6.7');
+    expect(runtimePkg.dependencies?.zod).toBe('4.6.7');
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const { z } = require('zod');
+    const schema = z.object({ connections: z.record(z.string(), z.any()), count: z.coerce.number().positive() });
+    expect(schema.safeParse({ connections: { main: [] }, count: '3' }).success).toBe(true);
+    const bad = schema.safeParse({ connections: 'bad', count: -1 });
+    expect(bad.success).toBe(false);
+    if (!bad.success) {
+      expect(Array.isArray(bad.error.issues)).toBe(true);
+      expect(bad.error.issues.length).toBeGreaterThan(0);
+    }
   });
 });
