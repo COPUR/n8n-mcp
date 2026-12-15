@@ -9,8 +9,8 @@ export const workflowNodeSchema = z.object({
   type: z.string(),
   typeVersion: z.number(),
   position: z.tuple([z.number(), z.number()]),
-  parameters: z.record(z.unknown()),
-  credentials: z.record(z.string()).optional(),
+  parameters: z.record(z.string(), z.unknown()),
+  credentials: z.record(z.string(), z.string()).optional(),
   disabled: z.boolean().optional(),
   notes: z.string().optional(),
   notesInFlow: z.boolean().optional(),
@@ -23,6 +23,7 @@ export const workflowNodeSchema = z.object({
 });
 
 export const workflowConnectionSchema = z.record(
+  z.string(),
   z.object({
     main: z.array(
       z.array(
