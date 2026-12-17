@@ -225,4 +225,10 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     expect(rootPkg.overrides?.['sanitize-html']).toBe('2.19.0');
     expect(getResolvedVersions(lock, 'sanitize-html')).toEqual(['2.19.0']);
   });
+
+  test('tedious is pinned to exact 20.6.0 (>=20.4.1, GHSA-2mw9-3rwf-qwcg) in overrides and package-lock.json [PLT-154]', () => {
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    expect(rootPkg.overrides?.['tedious']).toBe('20.6.0');
+    expect(getResolvedVersions(lock, 'tedious')).toEqual(['20.6.0']);
+  });
 });
