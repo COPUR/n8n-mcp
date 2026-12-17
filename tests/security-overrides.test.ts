@@ -55,7 +55,7 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['multer', ['2.5.0']],
     ['@grpc/grpc-js', ['1.13.6']],
     ['qs', ['6.16.1']],
-    ['sanitize-html', ['2.18.0']],
+    ['sanitize-html', ['2.19.0']],
     ['postcss', ['8.5.23']],
     ['body-parser', ['2.4.0']],
     ['path-to-regexp', ['8.4.0']],
@@ -218,5 +218,11 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     const uuidMod = require('uuid');
     expect(typeof uuidMod.v4).toBe('function');
     expect(uuidMod.v4()).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  });
+
+  test('sanitize-html is pinned to exact 2.19.0 (>=2.18.1, GHSA-c9rx-x947-fp3h) in overrides and package-lock.json [PLT-156]', () => {
+    const rootPkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    expect(rootPkg.overrides?.['sanitize-html']).toBe('2.19.0');
+    expect(getResolvedVersions(lock, 'sanitize-html')).toEqual(['2.19.0']);
   });
 });
