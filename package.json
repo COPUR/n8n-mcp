@@ -96,7 +96,7 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "1.32.2",
     "@n8n/n8n-nodes-langchain": "^1.101.2",
-    "axios": "1.20.0",
+    "axios": "1.22.0",
     "better-sqlite3": "^11.10.0",
     "dotenv": "^16.5.0",
     "express": "^5.1.0",
@@ -120,7 +120,7 @@
     "proxy-addr": "2.0.8",
     "sha.js": "2.4.12",
     "mongodb": "7.8.0",
-    "axios": "1.20.0",
+    "axios": "1.22.0",
     "@xmldom/xmldom": "0.8.15",
     "fast-uri": "3.1.9",
     "multer": "2.5.0",
