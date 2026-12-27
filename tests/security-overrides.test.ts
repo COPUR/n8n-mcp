@@ -120,6 +120,18 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     }
   });
 
+  test('semver is pinned to 5.7.3, 6.3.2, or 7.8.6 across package.json overrides and package-lock.json [PLT-157]', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    expect(pkg.overrides['semver@5']).toBe('5.7.3');
+    expect(pkg.overrides['semver@6']).toBe('6.3.2');
+    expect(pkg.overrides['semver@7']).toBe('7.8.6');
+    const versions = getResolvedVersions(lock, 'semver');
+    expect(versions.length).toBeGreaterThan(0);
+    for (const version of versions) {
+      expect(['5.7.3', '6.3.2', '7.8.6']).toContain(version);
+    }
+  });
+
   test('minimatch is pinned to 3.1.4, 5.1.8, 9.0.7, or 10.2.3 across all lockfile entries [PLT-142]', () => {
     const versions = getResolvedVersions(lock, 'minimatch');
     expect(versions.length).toBeGreaterThan(0);
