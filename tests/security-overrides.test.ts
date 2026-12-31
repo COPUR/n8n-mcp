@@ -39,17 +39,17 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
   );
 
   test.each([
-    ['ws', ['8.23.1']],
+    ['ws', ['8.23.4']],
     ['convict', ['6.2.5']],
     ['handlebars', ['4.7.10']],
-    ['tar', ['8.0.2']],
+    ['tar', ['8.2.3']],
     ['simple-git', ['4.3.0']],
     ['@simple-git/argv-parser', ['3.1.3']],
     ['protobufjs', ['7.6.6']],
     ['proxy-addr', ['2.0.8']],
     ['sha.js', ['2.4.12']],
     ['mongodb', ['7.8.0']],
-    ['axios', ['1.20.0']],
+    ['axios', ['1.23.0']],
     ['@xmldom/xmldom', ['0.8.15']],
     ['fast-uri', ['3.1.9']],
     ['multer', ['2.5.0']],
@@ -60,13 +60,13 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['body-parser', ['2.4.0']],
     ['path-to-regexp', ['8.4.0']],
     ['follow-redirects', ['1.16.3']],
-    ['mammoth', ['1.11.0']],
+    ['mammoth', ['1.12.3']],
     ['on-headers', ['1.1.0']],
     ['yaml', ['2.8.3']],
-    ['node-forge', ['1.4.4']],
+    ['node-forge', ['1.7.0']],
     ['adm-zip', ['0.6.1']],
     ['lodash', ['4.18.1']],
-    ['mysql2', ['3.23.1']],
+    ['mysql2', ['3.27.0']],
     ['picomatch', ['2.3.2']],
     ['tmp', ['0.2.7']],
     ['validator', ['13.15.22']],
@@ -94,6 +94,12 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     ['uuid', ['11.1.1']],
   ])('%s is pinned in package-lock.json to %p', (pkgName, expected) => {
     expect(getResolvedVersions(lock, pkgName)).toEqual(expected);
+  });
+
+  test('http-cache-semantics is pinned to exact 4.3.0 in overrides and package-lock.json', () => {
+    const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, 'package.json'), 'utf8'));
+    expect(pkg.overrides['http-cache-semantics']).toBe('4.3.0');
+    expect(getResolvedVersions(lock, 'http-cache-semantics')).toEqual(['4.3.0']);
   });
 
   test('bn.js is pinned to 4.12.3 or 5.2.3 across all lockfile entries [PLT-142]', () => {
@@ -156,11 +162,11 @@ describe('Critical transitive dependency security overrides [PLT-125]', () => {
     }
   });
 
-  test('js-yaml is pinned to 3.15.2 or 4.3.2 across all lockfile entries [PLT-141]', () => {
+  test('js-yaml is pinned to 3.15.3 or 4.3.3 across all lockfile entries [PLT-141]', () => {
     const versions = getResolvedVersions(lock, 'js-yaml');
     expect(versions.length).toBeGreaterThan(0);
     for (const version of versions) {
-      expect(['3.15.2', '4.3.2']).toContain(version);
+      expect(['3.15.3', '4.3.3']).toContain(version);
     }
   });
 
