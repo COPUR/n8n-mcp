@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# shift-left CVE gate: the ONE load/init script for its configuration (Ali's standing rule, 9 Dec 2026).
+# shift-left CVE gate: the ONE load/init script for its configuration (the owner's standing rule, 9 Dec 2026).
 # Every variable has its default here; export a value before sourcing to override it.
 # Validation: shiftleft.py config (fails closed, non-zero on any invalid value). Source it; never hardcode these elsewhere.
 export SHIFT_LEFT_TOOLS_DIR="${SHIFT_LEFT_TOOLS_DIR:-$HOME/.cache/shift-left/bin}"

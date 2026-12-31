@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Shift-left CVE gate (Ali, 9 Dec 2026): find vulnerable dependencies, secrets, unpinned base images and risky k8s
+"""Shift-left CVE gate (the owner, 9 Dec 2026): find vulnerable dependencies, secrets, unpinned base images and risky k8s
 objects BEFORE code leaves the Mac, at the PR, and before merge, instead of after a canary.
 
 Stdlib only and Python >= 3.9, so the same file is vendored into every repo as scripts/security/shiftleft.py
@@ -19,7 +19,7 @@ DEFAULTS = {
     "SHIFT_LEFT_DEP_BLOCK": "CRITICAL,HIGH",      # dependency advisories (pre-add, pre-push, PR)
     "SHIFT_LEFT_IMAGE_BLOCK": "CRITICAL",         # trivy image findings on the built image
     "SHIFT_LEFT_K8S_BLOCK": "CRITICAL",           # trivy k8s findings in the ephemeral kind cluster
-    "SHIFT_LEFT_CODE_BLOCK": "CRITICAL",          # foxguard code findings (high is recorded only, Ali 9 Dec 06:15)
+    "SHIFT_LEFT_CODE_BLOCK": "CRITICAL",          # foxguard code findings (high is recorded only, the owner 9 Dec 06:15)
     "SHIFT_LEFT_AGENT_CONFIG_BLOCK": "CRITICAL,HIGH",
     "SHIFT_LEFT_BASELINE": ".security/cve-baseline.json",
     "SHIFT_LEFT_OSV_DB": "~/.cache/shift-left/osv-db",
@@ -114,7 +114,7 @@ SHELL_INTERPRETERS = frozenset({"sh", "bash", "zsh", "dash", "ksh", "csh", "tcsh
 
 
 def validate_argv(cmd) -> list:
-    """Command-injection guard (Ali, 9 Dec 2026): only a non-empty argv list of str, no NUL/newline in the program,
+    """Command-injection guard (the owner, 9 Dec 2026): only a non-empty argv list of str, no NUL/newline in the program,
     and never a shell interpreter or a launcher that runs one (env, xargs). Arguments are passed literally."""
     if not isinstance(cmd, list) or not cmd or not all(isinstance(x, str) for x in cmd):
         raise TypeError("command must be a non-empty argv list of str")
@@ -145,7 +145,7 @@ def _default_run(cmd, env=None, cwd=None, timeout=None, input=None):
 
 
 def _default_guard(c) -> dict:
-    """mac_guard on Ali's Mac; CI runners have no guard file, so the gate runs there."""
+    """mac_guard on the owner's Mac; CI runners have no guard file, so the gate runs there."""
     if not os.path.exists(c["mac_guard"]):
         return {"ok": True, "reason": "no mac_guard on this host"}
     rc, out, _ = _default_run([c["mac_guard"]], timeout=60)
